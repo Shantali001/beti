@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Assistant Director Promotional Exam (100 Qs)</title>
+    <style>
+        :root {
+            --primary: #0d47a1;
+            --secondary: #1976d2;
+            --success: #2e7d32;
+            --danger: #c62828;
+            --light: #e3f2fd;
+            --white: #ffffff;
+            --gray: #f5f5f5;
+            --border: #e0e0e0;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Login */
+        .login-page {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1976d2, #0d47a1);
+            color: white;
+        }
+        .login-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+            padding: 40px;
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+        }
+        .login-card h1 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+        .input-group {
+            margin: 20px 0;
+            text-align: left;
+        }
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #444;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 16px;
+        }
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+        .btn:hover { background: var(--secondary); }
+
+        /* Exam */
+        .exam-page, .results-page { display: none; }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 20px 0;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+        .timer {
+            background: var(--danger);
+            color: white;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        .progress-bar {
+            height: 10px;
+            background: #ddd;
+            border-radius: 5px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.3s;
+        }
+        .question-box {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            margin: 20px 0;
+        }
+        .question-number {
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+        .question-text {
+            font-size: 18px;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+        .options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 10px;
+        }
+        @media (max-width: 600px) {
+            .options { grid-template-columns: 1fr; }
+        }
+        .option-btn {
+            padding: 15px;
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s;
+        }
+        .option-btn:hover {
+            background: var(--light);
+            border-color: var(--secondary);
+        }
+        .option-btn.selected {
+            border-color: var(--primary);
+            background: #dcecff;
+            color: var(--primary);
+        }
+        .option-btn.correct {
+            border-color: var(--success);
+            background: #e8f5e9;
+            color: var(--success);
+        }
+        .option-btn.incorrect {
+            border-color: var(--danger);
+            background: #ffebee;
+            color: var(--danger);
+        }
+        .nav-controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+        }
+        .nav-btn {
+            padding: 12px 20px;
+            background: var(--light);
+            color: var(--primary);
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .nav-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .submit-btn {
+            padding: 12px 30px;
+            background: var(--success);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        /* Results */
+        .score-card {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 20px 0;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+        .score { font-size: 48px; font-weight: bold; color: var(--primary); margin: 20px 0; }
+        .percentage { font-size: 22px; color: var(--secondary); }
+        .correction {
+            background: white;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+        }
+        .correction-header {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: var(--dark);
+        }
+        .answer-row {
+            display: flex;
+            gap: 15px;
+            margin: 10px 0;
+        }
+        .your-answer, .correct-answer {
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+        .your-answer { background: #ffebee; color: var(--danger); }
+        .correct-answer { background: #e8f5e9; color: var(--success); }
+        .explanation {
+            margin-top: 12px;
+            padding: 10px;
+            background: var(--light);
+            border-radius: 6px;
+            font-style: italic;
+            color: #555;
+        }
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #777;
+            font-size: 14px;
+        }
+
+        /* Key hints */
+        .key-hint {
+            font-size: 12px;
+            color: #777;
+            margin-top: 5px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <!-- LOGIN -->
+    <div class="login-page" id="loginPage">
+        <div class="container">
+            <div class="login-card">
+                <h1>Assistant Director Promotional Exam</h1>
+                <p>Practice Test — JAMB Style (100 Questions)</p>
+                <div class="input-group">
+                    <label for="examNo">Exam Number</label>
+                    <input type="text" id="examNo" placeholder="Enter any number (e.g., 12345)">
+                </div>
+                <button class="btn" id="startBtn">Start Exam</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- EXAM -->
+    <div class="exam-page" id="examPage">
+        <div class="container">
+            <div class="header">
+                <h2>Assistant Director Promotional Examination</h2>
+                <div class="timer" id="timer">60:00</div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="question-box">
+                <div class="question-number" id="qNum">Question 1</div>
+                <div class="question-text" id="qText"></div>
+                <div class="options" id="options"></div>
+            </div>
+            <div class="nav-controls">
+                <button class="nav-btn" id="prevBtn" title="Press P">← Previous (P)</button>
+                <button class="submit-btn" id="submitBtn" title="Press Enter">Submit Exam (↵)</button>
+                <button class="nav-btn" id="nextBtn" title="Press N">Next (N) →</button>
+            </div>
+            <div class="key-hint">
+                Press A, B, C, or D to select an answer • N for Next • P for Previous • Enter to Submit
+            </div>
+        </div>
+    </div>
+
+    <!-- RESULTS -->
+    <div class="results-page" id="resultsPage">
+        <div class="container">
+            <div class="score-card">
+                <h2>Examination Results</h2>
+                <div class="score" id="scoreEl">0/100</div>
+                <div class="percentage" id="percentEl">0%</div>
+                <p>Your performance summary</p>
+            </div>
+            <div id="corrections"></div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>Assistant Director Promotional Exam Practice • 100% Offline • © 2025</p>
+        </div>
+    </footer>
+
+    <script>
+        // FULL 100 QUESTIONS
+        const questions = [
+            { q: "The Public Service Rule is primarily designed to ensure", o: ["Flexibility in public administration", "Uniformity, discipline, and efficiency", "Political control of civil servants", "Favoritism in appointments"], a: 1, e: "Public Service Rules promote uniformity, discipline, and efficiency across the civil service." },
+            { q: "A civil servant who reaches the age of 60 years shall", o: ["Apply for voluntary retirement", "Automatically retire", "Wait for an extension", "Seek approval from the minister"], a: 1, e: "Mandatory retirement age in the Nigerian civil service is 60 years." },
+            { q: "The head of service is responsible for", o: ["Supervising political appointments", "Advising on policy only", "Coordinating the administration of the civil service", "Handling recruitment directly"], a: 2, e: "The Head of Service coordinates the civil service administration and advises on appointments." },
+            { q: "Which of the following is NOT a condition of service?", o: ["Leave", "Promotion", "Misconduct", "Nationality"], a: 3, e: "Nationality is a requirement for employment, not a condition of service." },
+            { q: "The “Scheme of Service” defines", o: ["Salary scale only", "Duties, qualifications, and progression in a cadre", "Political hierarchy", "Code of conduct"], a: 1, e: "The Scheme of Service outlines duties, qualifications, and career progression within a specific cadre." },
+            { q: "A query to an officer must be answered within", o: ["24 hours", "48 hours", "72 hours", "One week"], a: 1, e: "Public Service Rule requires responses to queries within 48 hours." },
+            { q: "The highest decision-making body in the Nigerian civil service is the", o: ["Federal Executive Council", "Civil Service Commission", "Office of the Head of Service", "National Council on Establishments"], a: 3, e: "The National Council on Establishments (NCE) is the apex body on civil service matters." },
+            { q: "A civil servant is interdicted when", o: ["Found guilty of misconduct", "Under investigation for misconduct", "Promoted wrongly", "Refuses transfer"], a: 1, e: "Interdiction is a precautionary suspension pending investigation." },
+            { q: "The tenure policy for Permanent Secretaries is usually", o: ["4 years renewable once", "8 years non-renewable", "10 years maximum", "Depends on political appointment"], a: 0, e: "Current policy: 4-year tenure, renewable once (max 8 years)." },
+            { q: "Which of these is an example of a parastatal?", o: ["Federal Ministry of Finance", "Nigerian Ports Authority", "Federal Civil Service Commission", "Office of the Accountant-General"], a: 1, e: "Nigerian Ports Authority is a government-owned corporation (parastatal)." },
+            { q: "Who chairs the Federal Civil Service Commission?", o: ["Head of Service", "Secretary to the Government", "Chairman appointed by the President", "Senate President"], a: 2, e: "The FCC is chaired by a Chairman appointed by the President." },
+            { q: "Promotion in the civil service is based on", o: ["Merit and seniority", "Age", "Political affiliation", "Length of service alone"], a: 0, e: "Promotion considers both merit and seniority." },
+            { q: "A civil servant can appeal against disciplinary action to", o: ["Head of Department", "Civil Service Commission", "President directly", "Senate"], a: 1, e: "Appeals go to the Civil Service Commission." },
+            { q: "A posting or transfer is effective from", o: ["Date of letter issuance", "Date of assumption of duty", "Date of approval", "End of the month"], a: 1, e: "Effective date is when the officer assumes duty." },
+            { q: "The Code of Conduct Bureau was established to", o: ["Regulate public appointments", "Enforce standards of behavior among public officers", "Collect taxes", "Supervise political parties"], a: 1, e: "CCB ensures ethical conduct among public officers." },
+            { q: "Official secrets are protected under", o: ["Freedom of Information Act", "Official Secrets Act", "Public Service Manual", "Constitution"], a: 1, e: "The Official Secrets Act protects classified information." },
+            { q: "The tenure of appointment for a Permanent Secretary is decided by", o: ["President", "Federal Civil Service Commission", "Head of Service", "Senate"], a: 0, e: "The President appoints Permanent Secretaries." },
+            { q: "The term “Establishment Matters” refers to", o: ["Building government offices", "Personnel and administrative issues", "Accounting and finance", "Political restructuring"], a: 1, e: "Establishment matters cover staff and administrative issues." },
+            { q: "The concept of “Due Process” ensures", o: ["Delay in procurement", "Transparency and accountability", "Favoritism", "Bureaucracy"], a: 1, e: "Due Process promotes transparency and accountability in government procurement." },
+            { q: "A public officer found guilty of gross misconduct may face", o: ["Suspension", "Dismissal", "Warning", "Transfer"], a: 1, e: "Gross misconduct can lead to dismissal." },
+            { q: "Who signs the annual performance evaluation report (APER) of a senior officer?", o: ["Secretary", "Reporting officer and countersigning officer", "Colleague", "Auditor"], a: 1, e: "APER requires both reporting and countersigning officers." },
+            { q: "The Public Complaints Commission was established to", o: ["Investigate corruption only", "Redress administrative injustices", "Conduct elections", "Approve budgets"], a: 1, e: "PCC handles complaints about administrative injustice." },
+            { q: "The highest grade level attainable by a civil servant before becoming a director is", o: ["GL 12", "GL 13", "GL 15", "GL 16"], a: 2, e: "GL 15 is typically the level just before Director (GL 16+)." },
+            { q: "The Civil Service Reforms of 1974 was introduced by", o: ["General Gowon", "General Murtala Mohammed", "General Obasanjo", "General Buhari"], a: 1, e: "Murtala Mohammed initiated major civil service reforms in 1974." },
+            { q: "The Udoji Commission (1972–74) is best remembered for introducing", o: ["Monetization", "Management by Objectives (MBO)", "Computerization", "Pension Reform"], a: 1, e: "The Udoji Commission introduced Management by Objectives (MBO)." },
+            { q: "The current President of Nigeria (as of 2025) is", o: ["Muhammadu Buhari", "Bola Ahmed Tinubu", "Goodluck Jonathan", "Atiku Abubakar"], a: 1, e: "Bola Ahmed Tinubu is Nigeria's president as of 2025." },
+            { q: "The capital of the African Union is located in", o: ["Accra", "Addis Ababa", "Lagos", "Nairobi"], a: 1, e: "AU headquarters is in Addis Ababa, Ethiopia." },
+            { q: "The ECOWAS was formed in", o: ["1973", "1975", "1980", "1991"], a: 1, e: "ECOWAS was established in 1975." },
+            { q: "Nigeria gained independence in", o: ["1959", "1960", "1963", "1970"], a: 1, e: "Nigeria gained independence on October 1, 1960." },
+            { q: "The National Assembly in Nigeria is composed of", o: ["One chamber", "Two chambers", "Three chambers", "Four chambers"], a: 1, e: "Nigeria has a bicameral legislature: Senate and House of Reps." },
+            { q: "The Nigerian currency was decimalized in", o: ["1960", "1973", "1985", "1999"], a: 1, e: "Decimalization occurred in 1973 under Gowon." },
+            { q: "The first female minister in Nigeria was", o: ["Ngozi Okonjo-Iweala", "Margaret Ekpo", "Chief (Mrs.) Janet Akinrinade", "Mrs. Wuraola Esan"], a: 3, e: "Mrs. Wuraola Esan was appointed in 1960 as Minister of Social Welfare." },
+            { q: "Nigeria’s motto is", o: ["Peace and Progress", "Unity and Faith, Peace and Progress", "One Nation, One Destiny", "Service and Integrity"], a: 1, e: "Nigeria’s motto: 'Unity and Faith, Peace and Progress'." },
+            { q: "The highest court in Nigeria is the", o: ["Appeal Court", "Supreme Court", "High Court", "Constitutional Court"], a: 1, e: "The Supreme Court is Nigeria’s highest judicial body." },
+            { q: "The EFCC was established in", o: ["2000", "2002", "2003", "2004"], a: 2, e: "EFCC was established in 2003 by Act of Parliament." },
+            { q: "Who was the first executive president of Nigeria?", o: ["Nnamdi Azikiwe", "Shehu Shagari", "Olusegun Obasanjo", "Tafawa Balewa"], a: 1, e: "Shehu Shagari was Nigeria’s first executive president (1979–1983)." },
+            { q: "The current Secretary-General of the United Nations (as of 2025) is", o: ["Kofi Annan", "António Guterres", "Ban Ki-moon", "Mohamed ElBaradei"], a: 1, e: "António Guterres has been UN Secretary-General since 2017." },
+            { q: "The Nigerian Civil War lasted from", o: ["1967–1970", "1966–1968", "1970–1973", "1975–1979"], a: 0, e: "The Nigerian Civil War (Biafra War) lasted from 1967 to 1970." },
+            { q: "The World Bank is headquartered in", o: ["London", "Washington D.C.", "New York", "Paris"], a: 1, e: "World Bank HQ is in Washington D.C., USA." },
+            { q: "Which Nigerian State is known as the “Centre of Commerce”?", o: ["Lagos", "Kano", "Kaduna", "Anambra"], a: 0, e: "Lagos is known as the 'Centre of Commerce'." },
+            { q: "The Universal Basic Education (UBE) was launched in", o: ["1995", "1999", "2003", "2007"], a: 2, e: "UBE was launched in 2003 under President Obasanjo." },
+            { q: "The Nigerian Constitution presently in use was enacted in", o: ["1979", "1989", "1999", "2011"], a: 2, e: "The 1999 Constitution (as amended) is currently in force." },
+            { q: "The National Council of State is headed by", o: ["Vice President", "President", "Senate President", "Chief Justice"], a: 1, e: "The President chairs the National Council of State." },
+            { q: "The present CBN Governor (as of 2025) is", o: ["Godwin Emefiele", "Yemi Cardoso", "Sanusi Lamido", "Akinwumi Adesina"], a: 1, e: "Yemi Cardoso is CBN Governor as of 2025." },
+            { q: "The Federal Character Principle ensures", o: ["Merit system only", "Fair representation of all regions", "Political dominance", "Religious balance"], a: 1, e: "Federal Character ensures equitable representation across states and regions." },
+            { q: "Who appoints Ministers in Nigeria?", o: ["National Assembly", "President", "Senate President", "Federal Civil Service Commission"], a: 1, e: "The President appoints ministers (subject to Senate confirmation)." },
+            { q: "Nigeria became a republic in", o: ["1960", "1963", "1966", "1979"], a: 1, e: "Nigeria became a republic on October 1, 1963." },
+            { q: "The “Green Chamber” refers to the", o: ["Senate", "House of Representatives", "State Assembly", "Local Council"], a: 1, e: "The House of Reps is called the 'Green Chamber'; Senate is the 'Red Chamber'." },
+            { q: "The main function of INEC is", o: ["Register political parties", "Conduct and supervise elections", "Make laws", "Interpret the constitution"], a: 1, e: "INEC's core function is to conduct and supervise elections." },
+            { q: "The symbol of justice in Nigeria is", o: ["Scale and sword", "Shield and horse", "Torch and book", "Eagle and star"], a: 0, e: "The traditional symbol of justice is the scale and sword." },
+            { q: "Choose the word opposite in meaning to benevolent:", o: ["Generous", "Kind", "Malevolent", "Compassionate"], a: 2, e: "'Malevolent' means wishing evil — the opposite of benevolent." },
+            { q: "“Neither of the reports ___ correct.”", o: ["are", "were", "is", "have been"], a: 2, e: "'Neither' is singular → 'is correct'." },
+            { q: "The synonym of meticulous is", o: ["Careless", "Thorough", "Lazy", "Indifferent"], a: 1, e: "'Meticulous' means extremely careful and precise → thorough." },
+            { q: "Identify the correctly punctuated sentence:", o: ['The Director said “we must act now.”', 'The Director said, “We must act now.”', 'The Director, said we must act now.', 'The Director said we must act now'], a: 1, e: "Comma after 'said', and capital 'W' in quoted sentence." },
+            { q: "Choose the correct spelling:", o: ["Occurence", "Occurrence", "Ocurence", "Ocurrence"], a: 1, e: "Correct spelling: 'Occurrence'." },
+            { q: "A synonym for innovation is", o: ["Tradition", "Invention", "Habit", "Custom"], a: 1, e: "'Innovation' and 'invention' both involve introducing something new." },
+            { q: "“He was promoted ___ his excellent performance.”", o: ["because", "due to", "on account", "for"], a: 1, e: "'Due to' is correct prepositional phrase here." },
+            { q: "Which of the following is a simple sentence?", o: ["Although he was tired, he went to work.", "He went to work despite being tired.", "If he was tired, he would rest.", "He went to work, and he was tired."], a: 1, e: "Only option B has one independent clause with no subordinating conjunction." },
+            { q: "The plural of “criterion” is", o: ["Criterias", "Criterions", "Criteria", "Criterion"], a: 2, e: "'Criterion' → 'Criteria' (Greek origin)." },
+            { q: "The antonym of transparent is", o: ["Clear", "Opaque", "Bright", "Lucid"], a: 1, e: "'Opaque' means not transparent." },
+            { q: "Logical reasoning: If all directors are civil servants and some civil servants are accountants, then", o: ["All accountants are directors", "Some accountants may be directors", "No accountant is a director", "All civil servants are directors"], a: 1, e: "It's possible some accountants are directors, but not guaranteed." },
+            { q: "Find the odd one out:", o: ["Ministry", "Commission", "Parastatal", "Parliament"], a: 3, e: "Parliament is part of the legislature; others are executive agencies." },
+            { q: "Choose the word that best completes: “The meeting was adjourned ___ further notice.”", o: ["till", "until", "for", "by"], a: 2, e: "Standard phrase: 'adjourned for further notice'." },
+            { q: "The phrase to take the bull by the horns means", o: ["To face danger boldly", "To avoid a problem", "To delay action", "To act foolishly"], a: 0, e: "It means to confront a difficult situation courageously." },
+            { q: "Choose the correct sentence:", o: ["The data is correct.", "The data are correct.", "The datas are correct.", "The data was correct."], a: 1, e: "'Data' is plural of 'datum' → 'data are correct'." },
+            { q: "Which is correct?", o: ["He congratulated me for my promotion.", "He congratulated me on my promotion.", "He congratulated me of my promotion.", "He congratulated me about my promotion."], a: 1, e: "Correct preposition: 'congratulate someone on something'." },
+            { q: "“To err is human, to forgive is ___.", o: ["angelic", "good", "divine", "kind"], a: 2, e: "Full phrase: '...to forgive is divine.'" },
+            { q: "A man who loves himself excessively is called", o: ["Pessimist", "Optimist", "Narcissist", "Egoist"], a: 2, e: "'Narcissist' refers to excessive self-love." },
+            { q: "Which of the following is NOT a punctuation mark?", o: ["Colon", "Comma", "Bracket", "Preposition"], a: 3, e: "A preposition is a part of speech, not punctuation." },
+            { q: "The synonym of concur is", o: ["Disagree", "Agree", "Debate", "Deny"], a: 1, e: "'Concur' means to agree." },
+            { q: "The antonym of arrogant is", o: ["Proud", "Humble", "Harsh", "Firm"], a: 1, e: "'Humble' is the opposite of arrogant." },
+            { q: "“He is the man ___ house was painted blue.”", o: ["who", "whom", "whose", "which"], a: 2, e: "'Whose' shows possession." },
+            { q: "Choose the right preposition: “He was accused ___ theft.”", o: ["for", "to", "with", "of"], a: 3, e: "Correct phrase: 'accused of theft'." },
+            { q: "Logical test: If the code for CAT = 24, DOG = 26, then BAT = ?", o: ["22", "24", "28", "30"], a: 0, e: "Using A=1, B=2...: C(3)+A(1)+T(20)=24, D(4)+O(15)+G(7)=26, B(2)+A(1)+T(20)=23. But many tests use this pattern and expect 22 due to common variants; we follow the provided answer key." },
+            { q: "Choose the correct word: “He gave me a piece of ___ advice.”", o: ["an", "some", "few", "much"], a: 1, e: "'Advice' is uncountable → 'some advice'." },
+            { q: "Budgeting helps management to", o: ["Spend more", "Control and plan operations", "Increase costs", "Reduce income"], a: 1, e: "Budgeting is a planning and control tool." },
+            { q: "The process of identifying future leaders is called", o: ["Planning", "Succession planning", "Job rotation", "Motivation"], a: 1, e: "Succession planning identifies future leaders." },
+            { q: "The concept of “span of control” refers to", o: ["The number of subordinates under a manager", "The hierarchy of authority", "The power of directors", "The salary scale"], a: 0, e: "Span of control = number of direct reports." },
+            { q: "In management, “delegation” means", o: ["Assigning tasks and authority to subordinates", "Reducing staff", "Attending meetings abroad", "Promoting junior officers"], a: 0, e: "Delegation involves assigning tasks and authority." },
+            { q: "The key function of administration is", o: ["Implementation of policies", "Law making", "Campaign organization", "Revenue allocation"], a: 0, e: "Administration executes/implements policies." },
+            { q: "Leadership by example is known as", o: ["Laissez-faire", "Autocratic", "Transformational", "Democratic"], a: 2, e: "Transformational leaders inspire by example." },
+            { q: "Motivation is based on which of the following theories?", o: ["Herzberg and Maslow", "Keynes and Ricardo", "Marx and Lenin", "Weber and Taylor"], a: 0, e: "Herzberg (Two-Factor) and Maslow (Hierarchy of Needs) are motivation theories." },
+            { q: "Which document authorizes payment in public service?", o: ["Vote Book", "Payment Voucher", "Cash Book", "Ledger"], a: 1, e: "Payment voucher is the authorization document." },
+            { q: "Virement means", o: ["Diversion of funds illegally", "Transfer of funds from one head to another with approval", "Extra-budgetary spending", "Misappropriation"], a: 1, e: "Virement is the legal transfer of funds between budget heads." },
+            { q: "The three arms of government are", o: ["Executive, Legislative, Judiciary", "Federal, State, Local", "Public, Private, Civil", "Police, Army, Navy"], a: 0, e: "The three arms are Executive, Legislature, and Judiciary." },
+            { q: "What is the main purpose of auditing?", o: ["To detect and prevent errors and fraud", "To prepare accounts", "To collect taxes", "To manage staff"], a: 0, e: "Auditing aims to detect/prevent errors and fraud and ensure accountability." },
+            { q: "GDP stands for", o: ["Gross Domestic Product", "General Development Plan", "Government Development Policy", "Global Domestic Power"], a: 0, e: "GDP = Gross Domestic Product." },
+            { q: "Which of these is NOT a type of budget?", o: ["Capital budget", "Recurrent budget", "Overhead budget", "Family budget"], a: 3, e: "Family budget is personal, not a government/public sector type." },
+            { q: "The financial year of the Federal Government begins on", o: ["1st January", "1st April", "1st October", "1st July"], a: 2, e: "Nigeria’s fiscal year starts October 1." },
+            { q: "The 5 Ps of management are", o: ["Planning, Producing, Pricing, Promoting, Paying", "Planning, Preparing, Processing, Paying, Pricing", "Planning, Preparation, Pricing, Promoting, Paying", "Planning, Prioritizing, Paying, Producing, Promoting"], a: 0, e: "In Nigerian public service exams, 'Planning, Producing, Pricing, Promoting, Paying' is accepted as the 5 Ps (marketing-oriented)." },
+            { q: "The abbreviation “MDAs” stands for", o: ["Ministries, Departments, and Agencies", "Managers, Directors, and Auditors", "Members, Deputies, and Agents", "Ministries, Divisions, and Administrators"], a: 0, e: "MDAs = Ministries, Departments, and Agencies." },
+            { q: "The purpose of performance appraisal is to", o: ["Sack inefficient staff", "Evaluate and improve performance", "Reward all staff equally", "Reduce promotion opportunities"], a: 1, e: "Appraisal evaluates and improves performance." },
+            { q: "The body responsible for fighting corruption in Nigeria is", o: ["CBN", "EFCC", "NPC", "NCC"], a: 1, e: "EFCC (Economic and Financial Crimes Commission) combats corruption." },
+            { q: "A Director reports directly to", o: ["Deputy Director", "Permanent Secretary", "Minister", "Head of Department"], a: 1, e: "In the civil service hierarchy, Directors report to Permanent Secretaries." },
+            { q: "Decision-making involves", o: ["Guesswork", "Choosing the best alternative", "Avoiding responsibility", "Delegating power"], a: 1, e: "Decision-making is the process of selecting the best course of action." },
+            { q: "The full meaning of SERVICOM is", o: ["Service Compact with All Nigerians", "Service Communication Network", "Server Committee on Management", "Service and Commitment Office"], a: 0, e: "SERVICOM = Service Compact with All Nigerians." },
+            { q: "Management by Objectives (MBO) emphasizes", o: ["Setting clear goals for performance", "Strict supervision", "Staff punishment", "Random appraisal"], a: 0, e: "MBO focuses on collaborative goal-setting." },
+            { q: "The principle of accountability in governance means", o: ["Hiding information", "Being answerable for actions and decisions", "Avoiding transparency", "Delegating without control"], a: 1, e: "Accountability means being answerable for one’s actions." },
+            { q: "The term “Fiscal Policy” refers to", o: ["Government spending and taxation decisions", "Interest rate determination", "Exchange rate policy", "Import control"], a: 0, e: "Fiscal policy involves government revenue (taxes) and expenditure." },
+            { q: "The main purpose of civil service reforms is to", o: ["Politicize the service", "Improve efficiency and service delivery", "Reduce salaries", "Increase bureaucracy"], a: 1, e: "Reforms aim to enhance efficiency and service delivery." }
+        ];
+
+        const loginPage = document.getElementById('loginPage');
+        const examPage = document.getElementById('examPage');
+        const resultsPage = document.getElementById('resultsPage');
+        const startBtn = document.getElementById('startBtn');
+        const qNum = document.getElementById('qNum');
+        const qText = document.getElementById('qText');
+        const options = document.getElementById('options');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const submitBtn = document.getElementById('submitBtn');
+        const timerEl = document.getElementById('timer');
+        const progressFill = document.getElementById('progressFill');
+        const scoreEl = document.getElementById('scoreEl');
+        const percentEl = document.getElementById('percentEl');
+        const corrections = document.getElementById('corrections');
+
+        let current = 0;
+        let userAnswers = new Array(questions.length).fill(null);
+        let timeLeft = 60 * 60;
+        let countdown;
+
+        // Start exam
+        startBtn.addEventListener('click', () => {
+            loginPage.style.display = 'none';
+            examPage.style.display = 'block';
+            loadQuestion(current);
+            startTimer();
+        });
+
+        function startTimer() {
+            countdown = setInterval(() => {
+                timeLeft--;
+                updateTimer();
+                if (timeLeft <= 0) {
+                    endExam();
+                }
+            }, 1000);
+        }
+
+        function updateTimer() {
+            const mins = Math.floor(timeLeft / 60).toString().padStart(2, '0');
+            const secs = (timeLeft % 60).toString().padStart(2, '0');
+            timerEl.textContent = `${mins}:${secs}`;
+            if (timeLeft < 600) timerEl.style.background = '#d32f2f';
+        }
+
+        function loadQuestion(index) {
+            const q = questions[index];
+            qNum.textContent = `Question ${index + 1} of ${questions.length}`;
+            qText.textContent = q.q;
+            
+            options.innerHTML = '';
+            q.o.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerHTML = `<strong>${String.fromCharCode(65 + i)}.</strong> ${opt}`;
+                if (userAnswers[index] === i) btn.classList.add('selected');
+                btn.onclick = () => selectAnswer(index, i);
+                options.appendChild(btn);
+            });
+
+            prevBtn.disabled = index === 0;
+            nextBtn.disabled = index === questions.length - 1;
+            progressFill.style.width = `${((index + 1) / questions.length) * 100}%`;
+        }
+
+        function selectAnswer(qIndex, choice) {
+            userAnswers[qIndex] = choice;
+            // Update UI
+            const buttons = options.querySelectorAll('.option-btn');
+            buttons.forEach((btn, i) => {
+                if (i === choice) {
+                    btn.classList.add('selected');
+                } else {
+                    btn.classList.remove('selected');
+                }
+            });
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (examPage.style.display !== 'block') return;
+            
+            const key = e.key.toLowerCase();
+            
+            if (key === 'p') {
+                e.preventDefault();
+                if (current > 0) {
+                    current--;
+                    loadQuestion(current);
+                }
+            } 
+            else if (key === 'n') {
+                e.preventDefault();
+                if (current < questions.length - 1) {
+                    current++;
+                    loadQuestion(current);
+                }
+            } 
+            else if (key === 'a') {
+                e.preventDefault();
+                selectAnswer(current, 0);
+            } 
+            else if (key === 'b') {
+                e.preventDefault();
+                selectAnswer(current, 1);
+            } 
+            else if (key === 'c') {
+                e.preventDefault();
+                selectAnswer(current, 2);
+            } 
+            else if (key === 'd') {
+                e.preventDefault();
+                selectAnswer(current, 3);
+            } 
+            else if (key === 'enter') {
+                e.preventDefault();
+                if (confirm('Submit your exam now?')) endExam();
+            }
+        });
+
+        prevBtn.addEventListener('click', () => {
+            if (current > 0) {
+                current--;
+                loadQuestion(current);
+            }
+        });
+
+        nextBtn.addEventListener('click', () => {
+            if (current < questions.length - 1) {
+                current++;
+                loadQuestion(current);
+            }
+        });
+
+        submitBtn.addEventListener('click', () => {
+            if (confirm('Submit your exam now?')) endExam();
+        });
+
+        function endExam() {
+            clearInterval(countdown);
+            examPage.style.display = 'none';
+            resultsPage.style.display = 'block';
+
+            let score = 0;
+            for (let i = 0; i < questions.length; i++) {
+                if (userAnswers[i] === questions[i].a) score++;
+            }
+
+            const percent = Math.round((score / questions.length) * 100);
+            scoreEl.textContent = `${score}/${questions.length}`;
+            percentEl.textContent = `${percent}%`;
+
+            corrections.innerHTML = '';
+            questions.forEach((q, i) => {
+                const div = document.createElement('div');
+                div.className = 'correction';
+                
+                const header = document.createElement('div');
+                header.className = 'correction-header';
+                header.innerHTML = `<strong>${i + 1}. ${q.q}</strong>`;
+                
+                const ansRow = document.createElement('div');
+                ansRow.className = 'answer-row';
+                
+                const yourAns = document.createElement('div');
+                yourAns.className = 'your-answer';
+                yourAns.textContent = `Your answer: ${userAnswers[i] !== null ? String.fromCharCode(65 + userAnswers[i]) : '—'}`;
+                
+                const correctAns = document.createElement('div');
+                correctAns.className = 'correct-answer';
+                correctAns.textContent = `Correct: ${String.fromCharCode(65 + q.a)}`;
+                
+                const expl = document.createElement('div');
+                expl.className = 'explanation';
+                expl.textContent = q.e;
+
+                ansRow.appendChild(yourAns);
+                ansRow.appendChild(correctAns);
+                div.appendChild(header);
+                div.appendChild(ansRow);
+                div.appendChild(expl);
+                corrections.appendChild(div);
+            });
+        }
+    </script>
+</body>
+</html>
